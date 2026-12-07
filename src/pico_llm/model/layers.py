@@ -1,0 +1,83 @@
+"""Basic layers written from scratch (no torch.nn layers)."""
+
+import math
+
+import torch as t
+from einops import einsum, rearrange
+
+
+def init_weight(in_dim, out_dim, dtype=None, device=None):
+    std = (2/(out_dim+in_dim))**0.5
+    w = t.empty(out_dim, in_dim, dtype=dtype, device=device)
+    w = t.nn.init.trunc_normal_(w, std=std, a=-3*std, b=3*std)
+    return w
+
+
+class Embedding(t.nn.Module):
+    def __init__(self, num_emb, emb_dim, device=None, dtype=None):
+        super().__init__()
+        w = init_weight(emb_dim, num_emb, dtype, device)
+        self.w = t.nn.Parameter(w * math.sqrt(emb_dim))
+
+    def forward(self, token_ids):
+        return self.w[token_ids]
+
+
+class PositionalEmbedding(t.nn.Module):
+    """Fixed sinusoidal positions for up to `seq_len` tokens."""
+
+    def __init__(self, seq_len, d_model, dtype=None, device=None):
+        super().__init__()
+        theta_num = t.arange(0, seq_len)
+        theta_num = rearrange(theta_num, "seq_len -> seq_len 1")
+        theta_denom = t.exp(t.arange(0, d_model, 2) * -(math.log(10000))/d_model)
+        pe = t.empty(seq_len, d_model, dtype=dtype, device=device)
+        theta = theta_num * theta_denom
+        pe[:, 0::2] = t.sin(theta)
+        pe[:, 1::2] = t.cos(theta)
+        self.register_buffer("pe", pe, persistent=False)
+
+    def forward(self, x):
+        out = self.pe[:x.size(1), :]
+        return out
+
+
+class Linear(t.nn.Module):
+    def __init__(self, in_feat, out_feat, device=None, dtype=None):
+        super().__init__()
+        w = init_weight(in_feat, out_feat, dtype, device)
+        self.w = t.nn.Parameter(w)
+
+    def forward(self, x):
+        out = einsum(x, self.w, "... s d_in, d_out d_in -> ... s d_out")
+        return out
+
+
+class LayerNorm(t.nn.Module):
+    def __init__(self, d_model, dtype=None, device=None, eps=1e-5):
+        super().__init__()
+        mn = t.zeros(d_model, dtype=dtype, device=device)
+        std = t.ones(d_model, dtype=dtype, device=device)
+        self.eps = eps
+        self.mn = t.nn.Parameter(mn)
+        self.std = t.nn.Parameter(std)
+
+    def forward(self, x):
+        x_mn = t.mean(x, dim=-1, keepdim=True)
+        x_std = t.std(x, dim=-1, keepdim=True, unbiased=False)
+        x = (x - x_mn) / (x_std + self.eps)
+        x = (x * self.std) + self.mn
+        return x
+
+
+class Relu(t.nn.Module):
+    def forward(self, x):
+        return t.max(x, t.zeros_like(x))
+
+
+class Softmax(t.nn.Module):
+    def forward(self, x, dim):
+        x = x - x.amax(dim=dim, keepdim=True)
+        exp = t.exp(x)
+        out = exp / t.sum(exp, dim=dim, keepdim=True)
+        return out

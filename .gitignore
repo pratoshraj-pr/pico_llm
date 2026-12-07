@@ -1,0 +1,24 @@
+# python / uv
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# data (fetch with `pico-llm download`)
+data/*
+!data/.gitkeep
+
+# run outputs
+checkpoints/
+wandb/
+*.pt
+
+# notebooks / editors / OS
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store

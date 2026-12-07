@@ -1,0 +1,54 @@
+[project]
+name = "pico-llm"
+version = "0.1.0"
+description = "A small from-scratch character-level Transformer LM (tinyshakespeare) with profiling and W&B instrumentation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "einops>=0.8",
+    "numpy>=1.26",
+    "tqdm>=4.66",
+    "requests>=2.31",
+    "pyyaml>=6.0",
+    "wandb>=0.17",
+]
+
+[project.scripts]
+pico-llm = "pico_llm.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+notebook = [
+    "jupyter>=1.0",
+    "ipykernel>=6.29",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pico_llm"]
+
+[tool.uv]
+# `uv sync` installs the dev group by default; add `--group notebook` for Jupyter
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = ["exp_code.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# F722: einops patterns in strings; E741: single-letter names are common in math code; B905: zip(strict=)
+ignore = ["F722", "E741", "B905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
