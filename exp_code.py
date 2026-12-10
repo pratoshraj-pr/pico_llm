@@ -42,21 +42,31 @@ def get_batch(B, S, device=None, split="train"):
     return x.to(device), y.to(device)
 
 
-def init_weight(in_dim, out_dim, dtype=None, device=None):
-    std = (2/(out_dim+in_dim))**0.5
+def init_weight(in_dim, out_dim, std=0.02, dtype=None, device=None):
     w = t.empty(out_dim, in_dim, dtype=dtype, device=device)
     w = t.nn.init.trunc_normal_(w, std=std, a=-3*std, b=3*std)
     return w
 
 
 class Embedding(t.nn.Module):
-    def __init__(self, num_emb, emb_dim, device=None, dtype=None):
+    def __init__(self, num_emb, emb_dim, std=1.0, device=None, dtype=None):
         super().__init__()
-        w = init_weight(emb_dim, num_emb, dtype, device)
-        self.w = t.nn.Parameter(w * math.sqrt(emb_dim))
+        self.w = t.nn.Parameter(init_weight(emb_dim, num_emb, std=std, dtype=dtype, device=device))
 
     def forward(self, token_ids):
         return self.w[token_ids]
+
+
+class Dropout(t.nn.Module):
+    def __init__(self, p=0.0):
+        super().__init__()
+        self.p = p
+
+    def forward(self, x):
+        if not self.training or self.p == 0:
+            return x
+        drop = t.rand_like(x) < self.p
+        return x.masked_fill(drop, 0.0) * (1.0 / (1.0 - self.p))
 
 
 class PositionalEmbedding(t.nn.Module):
@@ -104,7 +114,7 @@ class _OutProj(t.nn.Module):
 
 
 class MultiHeadAttention(t.nn.Module):
-    def __init__(self, d_model, n_heads, dtype=None, device=None):
+    def __init__(self, d_model, n_heads, dropout=0.0, dtype=None, device=None):
         super().__init__()
         self.n_heads = n_heads
         self.d_model = d_model
@@ -115,19 +125,21 @@ class MultiHeadAttention(t.nn.Module):
         self.w_o = t.nn.Parameter(init_weight(d_model, d_model, **kw))
         self.qkv, self.scores, self.softmax = _QKV(), _Scores(), Softmax()
         self.av, self.out_proj = _AttnV(), _OutProj()
+        self.attn_drop = Dropout(dropout)    # on the attention probabilities
+        self.resid_drop = Dropout(dropout)   # on the output, before it is added to the residual stream
 
     def forward(self, x):
         Q, K, V = self.qkv(x, self.w_q, self.w_k, self.w_v)
         Q, K, V = (rearrange(z, "... s (h d) -> ... h s d", h=self.n_heads) for z in (Q, K, V))
-        out = self.av(self.softmax(self.scores(Q, K), dim=-1), V)
+        out = self.av(self.attn_drop(self.softmax(self.scores(Q, K), dim=-1)), V)
         out = rearrange(out, "... h s d -> ... s (h d)")
-        return self.out_proj(out, self.w_o)
+        return self.resid_drop(self.out_proj(out, self.w_o))
 
 
 class Linear(t.nn.Module):
     def __init__(self, in_feat, out_feat, device=None, dtype=None):
         super().__init__()
-        w = init_weight(in_feat, out_feat, dtype, device)
+        w = init_weight(in_feat, out_feat, dtype=dtype, device=device)
         self.w = t.nn.Parameter(w)
 
     def forward(self, x):
@@ -166,38 +178,43 @@ class Softmax(t.nn.Module):
 
 
 class TransformerBlock(t.nn.Module):
-    def __init__(self, d_model, seq_len, n_heads, d_ff=2048, dtype=None, device=None):
+    def __init__(self, d_model, seq_len, n_heads, d_ff=2048, dropout=0.0, n_layers=1, dtype=None, device=None):
         super().__init__()
         kw = dict(dtype=dtype, device=device)
-        self.mha = MultiHeadAttention(d_model, n_heads, **kw)
+        # resid_std = 0.02 / math.sqrt(2 * n_layers)
+        self.mha = MultiHeadAttention(d_model, n_heads, dropout=dropout, **kw)
         self.norm0 = LayerNorm(d_model, **kw)
         self.l0 = Linear(d_model, d_ff, **kw)
         self.l1 = Linear(d_ff, d_model, **kw)
         self.relu = Relu()
+        self.mlp_drop = Dropout(dropout)
         self.norm1 = LayerNorm(d_model, **kw)
 
     def forward(self, x):
-        x = self.norm0(x + self.mha(x))
-        out = self.norm1(x + self.l1(self.relu(self.l0(x))))
+        x = x + self.mha(self.norm0(x))
+        out = x + self.mlp_drop(self.l1(self.relu(self.l0(self.norm1(x)))))
         return out
 
 
 class LLM(t.nn.Module):
-    def __init__(self, N, d_model, vocab_size, seq_len, n_heads, d_ff=2048, dtype=None, device=None):
+    def __init__(self, N, d_model, vocab_size, seq_len, n_heads, d_ff=2048, dropout=0.0, dtype=None, device=None):
         super().__init__()
         kw = dict(dtype=dtype, device=device)
         self.pe = PositionalEmbedding(seq_len, d_model, **kw)
         self.emb = Embedding(vocab_size, d_model, **kw)
+        self.emb_drop = Dropout(dropout)
         self.tf_block = t.nn.ModuleList(
-            [TransformerBlock(d_model, seq_len, n_heads, d_ff, **kw) for i in range(N)]
+            [TransformerBlock(d_model, seq_len, n_heads, d_ff, dropout=dropout, n_layers=N, **kw) for i in range(N)]
         )
+        self.norm = LayerNorm(d_model, **kw)
         self.l_out = Linear(d_model, vocab_size, **kw)
         # self.final = Softmax()
 
     def forward(self, x):
-        x = self.emb(x) + self.pe(x)
+        x = self.emb_drop(self.emb(x) + self.pe(x))
         for tf in self.tf_block:
             x = tf(x)
+        x = self.norm(x)
         out = self.l_out(x)
         # out = self.final(out)
         return out
@@ -237,6 +254,22 @@ def generate(model, idx, max_new_tokens, **sampling_kwargs):
         next_tok = sample_next_token(logits, **sampling_kwargs)
         idx = t.cat([idx, next_tok[:, None]], dim=1)
     return idx
+
+
+@t.no_grad()
+def generate_padded(model, idx, max_new_tokens, valid_toks=None, **sampling_kwargs):
+    """idx is right-padded (B, S). Each row continues from its own last real token."""
+    B, S = idx.shape
+    lengths = valid_toks.sum(dim=1) if valid_toks is not None else t.full((B,), S, device=idx.device)
+    buf = t.zeros(B, S + max_new_tokens, dtype=idx.dtype, device=idx.device)
+    buf[:, :S] = idx
+    rows = t.arange(B, device=idx.device)
+    for _ in range(max_new_tokens):
+        L = int(lengths.max())
+        logits = model(buf[:, :L])[rows, lengths - 1]       # (B, V) at each row's last real token
+        buf[rows, lengths] = sample_next_token(logits, **sampling_kwargs)
+        lengths = lengths + 1
+    return [buf[i, :lengths[i]] for i in range(B)]         # one tensor per prompt, different lengths
 
 
 def cosine_annealing(step, lr_max, lr_min, wup_step, max_step):
@@ -712,7 +745,7 @@ def train(cfg):
 def _train(cfg, run_dir, last_path, best_path, log, tracker):
     device = cfg["device"]
     model = LLM(cfg["n_layers"], cfg["d_model"], cfg["vocab_size"], cfg["seq_len"],
-                cfg["n_heads"], cfg["d_ff"], device=device)
+                cfg["n_heads"], cfg["d_ff"], dropout=cfg["dropout"], device=device)
     opt = AdamW(param_groups(model, cfg["weight_decay"]), lr=cfg["lr_max"], beta=cfg["beta1"],
                 gamma=cfg["beta2"], eps=cfg["eps"])
     use_amp = cfg["amp"] and device.startswith("cuda")    # fp16 + loss scaling (T4 has no fast bf16)
@@ -733,7 +766,7 @@ def _train(cfg, run_dir, last_path, best_path, log, tracker):
 
     history = []
     model.train()
-    t0 = time.time()
+    t0, excluded = time.time(), 0.0
     pbar = tqdm(range(start, cfg["max_steps"]), initial=start, total=cfg["max_steps"],
                 desc="train", unit="step", dynamic_ncols=True)
     postfix = {}  # metrics shown on the bar; refreshed every log_interval (loss.item() syncs the GPU)
@@ -764,7 +797,8 @@ def _train(cfg, run_dir, last_path, best_path, log, tracker):
 
             if it % cfg["log_interval"] == 0:
                 tracker._sync()
-                dt = (time.time() - t0) / n_loss
+                dt = (time.time() - t0 - excluded) / n_loss
+                t0, excluded = time.time(), 0.0
                 # t0 = time.time()
                 tok_s = cfg["batch_size"] * cfg["seq_len"] / dt
                 loss_v = (loss_sum / n_loss).item()       # mean train loss since the last log
@@ -784,6 +818,7 @@ def _train(cfg, run_dir, last_path, best_path, log, tracker):
 
             if it % cfg["eval_interval"] == 0 or it == cfg["max_steps"]:
                 pbar.set_description("eval")
+                e0 = time.time()
                 losses = estimate_loss(model, cfg, use_amp)
                 pbar.set_description("train")
                 history.append({"step": it, **losses})
@@ -794,9 +829,12 @@ def _train(cfg, run_dir, last_path, best_path, log, tracker):
                 pbar.set_postfix(postfix)
                 tracker.log(it, {"eval/train_loss": losses["train"], "eval/val_loss": losses["val"], "eval/best_val_loss": best_val})
                 log(f"  eval step {it} | train {losses['train']:.4f} | val {losses['val']:.4f} | best val {best_val:.4f}")
+                excluded += time.time() - e0
 
             if it % cfg["ckpt_interval"] == 0 or it == cfg["max_steps"]:
+                e0 = time.time()
                 save_checkpoint(model, opt, it, last_path, scaler=scaler, config=cfg)
+                excluded += time.time() - e0
 
             if prof is not None:
                 prof.step()  # tells the schedule a training step finished
@@ -811,11 +849,12 @@ def _train(cfg, run_dir, last_path, best_path, log, tracker):
 
 def default_cfg(**overrides):
     cfg = dict(
-        # model: Transformer base (Vaswani et al. 2017)
+        # model: pre-LN, 10.7M params (same size as nanoGPT shakespeare_char)
         n_layers=6, d_model=384, n_heads=6, d_ff=1536, seq_len=256, vocab_size=65,
-        # optimizer: betas/eps from the paper; schedule = linear warmup + cosine decay
-        lr_max=1e-4, lr_min=3e-5, warmup_steps=200, max_steps=2000,
-        beta1=0.9, beta2=0.98, eps=1e-9, weight_decay=0.1, max_grad_norm=1.0,
+        dropout=0.12,  # embeddings, attention probs, attention output, MLP output
+        # optimizer + schedule: nanoGPT shakespeare_char recipe (linear warmup + cosine decay)
+        lr_max=1e-3, lr_min=1e-4, warmup_steps=100, max_steps=5000,
+        beta1=0.9, beta2=0.99, eps=1e-9, weight_decay=0.1, max_grad_norm=1.0,
         # run
         batch_size=64, eval_interval=250, eval_iters=20, log_interval=25, ckpt_interval=500,
         ckpt_dir="checkpoints/tinyshakespeare",  # on Colab: "/content/drive/MyDrive/..." so it survives disconnects
@@ -855,6 +894,17 @@ def estimate_loss(model, cfg, use_amp):
         out[split] = losses.mean().item()
     model.train()
     return out
+
+
+def pad_query(query: list[str], pad_tok=" ")-> tuple[list[str], list[list[int]]]:
+    n = len(max(query, key=lambda x: len(x)))
+    valid_idx = []
+    for i in range(len(query)):
+        valid_idx.append([1] * n)
+        for j in range(len(query[i]), n):
+            query[i] += pad_tok
+            valid_idx[i][j] = 0
+    return query, valid_idx
 
 
 if __name__ == "__main__":

@@ -1,0 +1,289 @@
+params 10.69M | 71 MFLOPs/token (fwd+bwd) | amp=False | cuda
+
+per-layer profile | cuda | average of 3 training steps
+layer                        fwd ms   bwd ms  % step  mem kept MB
+emb                            0.46     0.17    0.1%         25.2
+pe                             0.28     0.00    0.0%          0.0
+tf_block.0.mha.qkv             3.46     7.87    2.0%         75.5
+tf_block.0.mha.scores          4.23     4.48    1.5%        151.1
+tf_block.0.mha.softmax         3.59    13.06    2.9%        202.1
+tf_block.0.mha.av              1.49     2.04    0.6%         50.3
+tf_block.0.mha.out_proj        1.27     2.40    0.6%         25.2
+tf_block.0.norm0               1.33     3.69    0.9%         75.6
+tf_block.0.l0                  4.59     8.99    2.3%        100.7
+tf_block.0.relu                1.91     4.95    1.2%        201.3
+tf_block.0.l1                  4.01     8.43    2.1%         25.2
+tf_block.0.norm1               1.31     3.70    0.9%         75.6
+tf_block.1.mha.qkv             2.97     7.70    1.8%         75.5
+tf_block.1.mha.scores          4.19     4.45    1.5%        151.1
+tf_block.1.mha.softmax         3.57    13.06    2.9%        202.1
+tf_block.1.mha.av              1.45     2.04    0.6%         50.3
+tf_block.1.mha.out_proj        1.30     2.36    0.6%         25.2
+tf_block.1.norm0               1.35     3.69    0.9%         75.6
+tf_block.1.l0                  4.82     8.79    2.4%        100.7
+tf_block.1.relu                1.91     5.00    1.2%        201.3
+tf_block.1.l1                  4.23     8.52    2.2%         25.2
+tf_block.1.norm1               1.31     3.72    0.9%         75.6
+tf_block.2.mha.qkv             3.38     7.80    1.9%         75.5
+tf_block.2.mha.scores          4.24     4.47    1.5%        151.1
+tf_block.2.mha.softmax         3.54    13.10    2.9%        202.1
+tf_block.2.mha.av              1.49     2.04    0.6%         50.3
+tf_block.2.mha.out_proj        1.35     2.34    0.6%         25.2
+tf_block.2.norm0               1.33     3.70    0.9%         75.6
+tf_block.2.l0                  5.05     8.87    2.4%        100.7
+tf_block.2.relu                1.91     4.97    1.2%        201.3
+tf_block.2.l1                  4.44     8.43    2.2%         25.2
+tf_block.2.norm1               1.32     3.68    0.9%         75.6
+tf_block.3.mha.qkv             3.45     7.59    1.9%         75.5
+tf_block.3.mha.scores          4.21     4.43    1.5%        151.1
+tf_block.3.mha.softmax         3.54    13.05    2.9%        202.1
+tf_block.3.mha.av              1.48     2.05    0.6%         50.3
+tf_block.3.mha.out_proj        1.40     2.38    0.7%         25.2
+tf_block.3.norm0               1.34     3.70    0.9%         75.6
+tf_block.3.l0                  5.15     8.96    2.4%        100.7
+tf_block.3.relu                1.90     4.96    1.2%        201.3
+tf_block.3.l1                  4.52     8.51    2.3%         25.2
+tf_block.3.norm1               1.30     3.69    0.9%         75.6
+tf_block.4.mha.qkv             3.45     7.73    1.9%         75.5
+tf_block.4.mha.scores          4.24     4.48    1.5%        151.1
+tf_block.4.mha.softmax         3.56    13.05    2.9%        202.1
+tf_block.4.mha.av              1.48     2.03    0.6%         50.3
+tf_block.4.mha.out_proj        1.40     2.36    0.7%         25.2
+tf_block.4.norm0               1.33     3.70    0.9%         75.6
+tf_block.4.l0                  5.11     8.76    2.4%        100.7
+tf_block.4.relu                1.91     4.97    1.2%        201.3
+tf_block.4.l1                  4.50     8.33    2.2%         25.2
+tf_block.4.norm1               1.30     3.68    0.9%         75.6
+tf_block.5.mha.qkv             3.45     7.38    1.9%         75.5
+tf_block.5.mha.scores          4.23     4.41    1.5%        151.1
+tf_block.5.mha.softmax         3.57    12.98    2.9%        202.1
+tf_block.5.mha.av              1.47     1.83    0.6%         50.3
+tf_block.5.mha.out_proj        1.42     2.07    0.6%         25.2
+tf_block.5.norm0               1.46     3.68    0.9%         75.6
+tf_block.5.l0                  5.18     7.61    2.2%        100.7
+tf_block.5.relu                1.92     4.99    1.2%        201.3
+tf_block.5.l1                  4.39     7.47    2.0%         25.2
+tf_block.5.norm1               1.31     3.70    0.9%         75.6
+l_out                          0.73     0.78    0.3%          4.3
+sum of layers                168.78   353.86   90.2%       5924.9
+whole training step                   579.15   (rest: residual adds, loss, clip, optimizer)
+peak memory during a step: 5840.6 MB
+step    25 | loss 4.4537 | lr 4.80e-06 | 573 ms/step | 28,588 tok/s | MFU 25.1%
+
+torch.profiler: top ops by time
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg       CPU Mem  Self CPU Mem      CUDA Mem  Self CUDA Mem    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          ProfilerStep*         0.00%       0.000us         0.00%       0.000us       0.000us        1.679s       103.80%        1.679s     559.639ms           0 B           0 B           0 B           0 B             3  
+                                              aten::bmm         1.75%      32.219ms         2.17%      39.968ms      90.630us     809.769ms        50.07%     809.769ms       1.836ms           0 B           0 B      12.86 GB      12.86 GB           441  
+      autograd::engine::evaluate_function: BmmBackward0         0.14%       2.597ms         1.82%      33.674ms     229.078us       0.000us         0.00%     540.611ms       3.678ms           0 B           0 B      -4.11 GB     -11.05 GB           147  
+                                           BmmBackward0         0.16%       2.987ms         1.68%      31.078ms     211.412us       0.000us         0.00%     540.611ms       3.678ms           0 B           0 B       6.94 GB           0 B           147  
+                                          ProfilerStep*        11.07%     204.397ms        92.52%        1.708s     569.284ms       0.000us         0.00%     512.979ms     170.993ms           0 B      -1.13 MB    -256.00 KB     -25.96 GB             3  
+                                           aten::einsum         0.32%       5.902ms         1.84%      33.980ms     231.154us       0.000us         0.00%     284.013ms       1.932ms           0 B           0 B       7.18 GB           0 B           147  
+                                  volta_sgemm_128x64_nt         0.00%       0.000us         0.00%       0.000us       0.000us     248.645ms        15.37%     248.645ms       1.973ms           0 B           0 B           0 B           0 B           126  
+                                 volta_sgemm_128x128_tn         0.00%       0.000us         0.00%       0.000us       0.000us     234.755ms        14.51%     234.755ms       2.174ms           0 B           0 B           0 B           0 B           108  
+                                  volta_sgemm_128x64_nn         0.00%       0.000us         0.00%       0.000us       0.000us     171.465ms        10.60%     171.465ms       3.008ms           0 B           0 B           0 B           0 B            57  
+      autograd::engine::evaluate_function: DivBackward0         0.09%       1.614ms         0.60%      10.989ms     152.624us       0.000us         0.00%     153.232ms       2.128ms        -144 B        -144 B    -864.00 MB      -7.60 GB            72  
+                                              aten::div         0.64%      11.804ms         0.99%      18.313ms      22.332us     147.476ms         9.12%     147.476ms     179.848us           0 B           0 B      16.28 GB      16.28 GB           820  
+                                           DivBackward0         0.06%       1.182ms         0.42%       7.799ms     108.321us       0.000us         0.00%     141.969ms       1.972ms           0 B           0 B       6.75 GB      -7.59 GB            72  
+                                              aten::mul         0.32%       5.827ms         0.47%       8.610ms      26.576us     107.618ms         6.65%     107.618ms     332.155us     384.00 KB     384.00 KB       9.31 GB       9.31 GB           324  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      94.675ms         5.85%      94.675ms     438.312us           0 B           0 B           0 B           0 B           216  
+                                            aten::copy_         0.25%       4.627ms        23.62%     436.073ms       1.346ms      90.447ms         5.59%      90.447ms     279.158us           0 B           0 B           0 B           0 B           324  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.846s
+Self CUDA time total: 1.617s
+
+torch.profiler: top ops by memory allocated
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg       CPU Mem  Self CPU Mem      CUDA Mem  Self CUDA Mem    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                              aten::div         0.64%      11.804ms         0.99%      18.313ms      22.332us     147.476ms         9.12%     147.476ms     179.848us           0 B           0 B      16.28 GB      16.28 GB           820  
+                                              aten::bmm         1.75%      32.219ms         2.17%      39.968ms      90.630us     809.769ms        50.07%     809.769ms       1.836ms           0 B           0 B      12.86 GB      12.86 GB           441  
+                                              aten::mul         0.32%       5.827ms         0.47%       8.610ms      26.576us     107.618ms         6.65%     107.618ms     332.155us     384.00 KB     384.00 KB       9.31 GB       9.31 GB           324  
+                                            aten::empty         0.15%       2.744ms         0.15%       2.744ms       9.730us       0.000us         0.00%       0.000us       0.000us       1.50 KB       1.50 KB       6.77 GB       6.77 GB           282  
+                                    aten::empty_strided         0.10%       1.815ms         0.10%       1.815ms      10.997us       0.000us         0.00%       0.000us       0.000us           0 B           0 B       5.21 GB       5.21 GB           165  
+                                              aten::neg         0.10%       1.788ms         0.16%       2.865ms      23.877us      45.372ms         2.81%      45.372ms     378.100us           0 B           0 B       5.09 GB       5.09 GB           120  
+                                              aten::add         0.42%       7.699ms         0.58%      10.732ms       9.365us      38.765ms         2.40%      38.765ms      33.826us       6.00 KB       6.00 KB       3.88 GB       3.88 GB          1146  
+                                              aten::sub         0.09%       1.607ms         0.13%       2.426ms      25.269us      29.803ms         1.84%      29.803ms     310.446us           0 B           0 B       3.40 GB       3.40 GB            96  
+                                              aten::exp         0.02%     370.702us         0.03%     536.302us      25.538us      15.345ms         0.95%      15.345ms     730.702us           0 B           0 B       1.70 GB       1.70 GB            21  
+                                          aten::resize_         0.02%     415.852us         0.02%     415.852us       6.601us       0.000us         0.00%       0.000us       0.000us     384.00 KB     384.00 KB       1.69 GB       1.69 GB            63  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.846s
+Self CUDA time total: 1.617s
+
+trace saved in /content/drive/MyDrive/tiny_shakespear/checkpoints/20261207-085336/torch_profile
+step    50 | loss 3.4564 | lr 9.80e-06 | 799 ms/step | 20,493 tok/s | MFU 18.0%
+step    75 | loss 3.1651 | lr 1.48e-05 | 573 ms/step | 28,570 tok/s | MFU 25.1%
+step   100 | loss 2.8876 | lr 1.98e-05 | 576 ms/step | 28,436 tok/s | MFU 25.0%
+step   125 | loss 2.7182 | lr 2.48e-05 | 595 ms/step | 27,553 tok/s | MFU 24.2%
+step   150 | loss 2.6133 | lr 2.98e-05 | 584 ms/step | 28,051 tok/s | MFU 24.7%
+step   175 | loss 2.5516 | lr 3.48e-05 | 571 ms/step | 28,712 tok/s | MFU 25.2%
+step   200 | loss 2.5146 | lr 3.98e-05 | 570 ms/step | 28,765 tok/s | MFU 25.3%
+step   225 | loss 2.4962 | lr 4.48e-05 | 571 ms/step | 28,687 tok/s | MFU 25.2%
+step   250 | loss 2.4757 | lr 4.98e-05 | 583 ms/step | 28,091 tok/s | MFU 24.7%
+  eval step 250 | train 2.4654 | val 2.4896 | best val 2.4896
+step   275 | loss 2.4603 | lr 5.48e-05 | 579 ms/step | 28,277 tok/s | MFU 24.9%
+step   300 | loss 2.4442 | lr 5.98e-05 | 573 ms/step | 28,573 tok/s | MFU 25.1%
+step   325 | loss 2.4336 | lr 6.48e-05 | 574 ms/step | 28,565 tok/s | MFU 25.1%
+step   350 | loss 2.4169 | lr 6.98e-05 | 577 ms/step | 28,410 tok/s | MFU 25.0%
+step   375 | loss 2.3972 | lr 7.48e-05 | 579 ms/step | 28,295 tok/s | MFU 24.9%
+step   400 | loss 2.3717 | lr 7.98e-05 | 578 ms/step | 28,355 tok/s | MFU 24.9%
+step   425 | loss 2.3501 | lr 8.48e-05 | 575 ms/step | 28,482 tok/s | MFU 25.0%
+step   450 | loss 2.3268 | lr 8.98e-05 | 575 ms/step | 28,492 tok/s | MFU 25.0%
+step   475 | loss 2.2869 | lr 9.48e-05 | 576 ms/step | 28,467 tok/s | MFU 25.0%
+step   500 | loss 2.2575 | lr 9.98e-05 | 577 ms/step | 28,391 tok/s | MFU 25.0%
+  eval step 500 | train 2.2313 | val 2.2718 | best val 2.2718
+step   525 | loss 2.2233 | lr 1.00e-04 | 584 ms/step | 28,044 tok/s | MFU 24.7%
+step   550 | loss 2.1957 | lr 1.00e-04 | 576 ms/step | 28,447 tok/s | MFU 25.0%
+step   575 | loss 2.1599 | lr 9.99e-05 | 575 ms/step | 28,494 tok/s | MFU 25.0%
+step   600 | loss 2.1250 | lr 9.99e-05 | 576 ms/step | 28,457 tok/s | MFU 25.0%
+step   625 | loss 2.1007 | lr 9.98e-05 | 576 ms/step | 28,469 tok/s | MFU 25.0%
+step   650 | loss 2.0722 | lr 9.97e-05 | 577 ms/step | 28,414 tok/s | MFU 25.0%
+step   675 | loss 2.0422 | lr 9.96e-05 | 575 ms/step | 28,475 tok/s | MFU 25.0%
+step   700 | loss 2.0133 | lr 9.94e-05 | 575 ms/step | 28,487 tok/s | MFU 25.0%
+step   725 | loss 1.9898 | lr 9.93e-05 | 575 ms/step | 28,512 tok/s | MFU 25.1%
+step   750 | loss 1.9660 | lr 9.91e-05 | 576 ms/step | 28,467 tok/s | MFU 25.0%
+  eval step 750 | train 1.9505 | val 2.0663 | best val 2.0663
+step   775 | loss 1.9580 | lr 9.89e-05 | 579 ms/step | 28,319 tok/s | MFU 24.9%
+step   800 | loss 1.9338 | lr 9.87e-05 | 577 ms/step | 28,380 tok/s | MFU 24.9%
+step   825 | loss 1.9154 | lr 9.85e-05 | 577 ms/step | 28,408 tok/s | MFU 25.0%
+step   850 | loss 1.8987 | lr 9.83e-05 | 577 ms/step | 28,391 tok/s | MFU 25.0%
+step   875 | loss 1.8688 | lr 9.80e-05 | 577 ms/step | 28,377 tok/s | MFU 24.9%
+step   900 | loss 1.8558 | lr 9.78e-05 | 577 ms/step | 28,411 tok/s | MFU 25.0%
+step   925 | loss 1.8418 | lr 9.75e-05 | 576 ms/step | 28,454 tok/s | MFU 25.0%
+step   950 | loss 1.8210 | lr 9.72e-05 | 576 ms/step | 28,454 tok/s | MFU 25.0%
+step   975 | loss 1.8080 | lr 9.69e-05 | 576 ms/step | 28,430 tok/s | MFU 25.0%
+step  1000 | loss 1.7966 | lr 9.65e-05 | 577 ms/step | 28,402 tok/s | MFU 25.0%
+  eval step 1000 | train 1.7940 | val 1.9280 | best val 1.9280
+step  1025 | loss 1.7763 | lr 9.62e-05 | 577 ms/step | 28,375 tok/s | MFU 24.9%
+step  1050 | loss 1.7677 | lr 9.58e-05 | 584 ms/step | 28,045 tok/s | MFU 24.7%
+step  1075 | loss 1.7528 | lr 9.55e-05 | 578 ms/step | 28,357 tok/s | MFU 24.9%
+step  1100 | loss 1.7453 | lr 9.51e-05 | 577 ms/step | 28,398 tok/s | MFU 25.0%
+step  1125 | loss 1.7305 | lr 9.47e-05 | 576 ms/step | 28,425 tok/s | MFU 25.0%
+step  1150 | loss 1.7226 | lr 9.42e-05 | 575 ms/step | 28,485 tok/s | MFU 25.0%
+step  1175 | loss 1.7165 | lr 9.38e-05 | 576 ms/step | 28,462 tok/s | MFU 25.0%
+step  1200 | loss 1.6941 | lr 9.33e-05 | 576 ms/step | 28,444 tok/s | MFU 25.0%
+step  1225 | loss 1.6908 | lr 9.29e-05 | 577 ms/step | 28,408 tok/s | MFU 25.0%
+step  1250 | loss 1.6795 | lr 9.24e-05 | 577 ms/step | 28,414 tok/s | MFU 25.0%
+  eval step 1250 | train 1.6786 | val 1.8363 | best val 1.8363
+step  1275 | loss 1.6707 | lr 9.19e-05 | 579 ms/step | 28,303 tok/s | MFU 24.9%
+step  1300 | loss 1.6592 | lr 9.14e-05 | 576 ms/step | 28,459 tok/s | MFU 25.0%
+step  1325 | loss 1.6533 | lr 9.09e-05 | 577 ms/step | 28,403 tok/s | MFU 25.0%
+step  1350 | loss 1.6435 | lr 9.03e-05 | 576 ms/step | 28,444 tok/s | MFU 25.0%
+step  1375 | loss 1.6295 | lr 8.98e-05 | 577 ms/step | 28,410 tok/s | MFU 25.0%
+step  1400 | loss 1.6249 | lr 8.92e-05 | 577 ms/step | 28,386 tok/s | MFU 25.0%
+step  1425 | loss 1.6149 | lr 8.86e-05 | 577 ms/step | 28,399 tok/s | MFU 25.0%
+step  1450 | loss 1.6138 | lr 8.81e-05 | 577 ms/step | 28,398 tok/s | MFU 25.0%
+step  1475 | loss 1.6001 | lr 8.75e-05 | 577 ms/step | 28,398 tok/s | MFU 25.0%
+step  1500 | loss 1.5900 | lr 8.68e-05 | 577 ms/step | 28,417 tok/s | MFU 25.0%
+  eval step 1500 | train 1.6019 | val 1.7801 | best val 1.7801
+step  1525 | loss 1.5873 | lr 8.62e-05 | 582 ms/step | 28,151 tok/s | MFU 24.7%
+step  1550 | loss 1.5832 | lr 8.56e-05 | 579 ms/step | 28,316 tok/s | MFU 24.9%
+step  1575 | loss 1.5772 | lr 8.50e-05 | 578 ms/step | 28,336 tok/s | MFU 24.9%
+step  1600 | loss 1.5669 | lr 8.43e-05 | 577 ms/step | 28,384 tok/s | MFU 25.0%
+step  1625 | loss 1.5608 | lr 8.36e-05 | 577 ms/step | 28,403 tok/s | MFU 25.0%
+step  1650 | loss 1.5597 | lr 8.30e-05 | 578 ms/step | 28,369 tok/s | MFU 24.9%
+step  1675 | loss 1.5473 | lr 8.23e-05 | 579 ms/step | 28,317 tok/s | MFU 24.9%
+step  1700 | loss 1.5476 | lr 8.16e-05 | 577 ms/step | 28,413 tok/s | MFU 25.0%
+step  1725 | loss 1.5391 | lr 8.09e-05 | 578 ms/step | 28,328 tok/s | MFU 24.9%
+step  1750 | loss 1.5416 | lr 8.02e-05 | 578 ms/step | 28,346 tok/s | MFU 24.9%
+  eval step 1750 | train 1.5400 | val 1.7192 | best val 1.7192
+step  1775 | loss 1.5274 | lr 7.95e-05 | 579 ms/step | 28,316 tok/s | MFU 24.9%
+step  1800 | loss 1.5275 | lr 7.88e-05 | 577 ms/step | 28,379 tok/s | MFU 24.9%
+step  1825 | loss 1.5253 | lr 7.81e-05 | 577 ms/step | 28,394 tok/s | MFU 25.0%
+step  1850 | loss 1.5128 | lr 7.73e-05 | 576 ms/step | 28,434 tok/s | MFU 25.0%
+step  1875 | loss 1.5175 | lr 7.66e-05 | 576 ms/step | 28,450 tok/s | MFU 25.0%
+step  1900 | loss 1.5044 | lr 7.58e-05 | 576 ms/step | 28,427 tok/s | MFU 25.0%
+step  1925 | loss 1.4990 | lr 7.51e-05 | 576 ms/step | 28,434 tok/s | MFU 25.0%
+step  1950 | loss 1.4962 | lr 7.43e-05 | 576 ms/step | 28,428 tok/s | MFU 25.0%
+step  1975 | loss 1.4969 | lr 7.36e-05 | 577 ms/step | 28,412 tok/s | MFU 25.0%
+step  2000 | loss 1.4908 | lr 7.28e-05 | 577 ms/step | 28,413 tok/s | MFU 25.0%
+  eval step 2000 | train 1.4897 | val 1.6851 | best val 1.6851
+step  2025 | loss 1.4852 | lr 7.21e-05 | 583 ms/step | 28,125 tok/s | MFU 24.7%
+step  2050 | loss 1.4808 | lr 7.13e-05 | 580 ms/step | 28,272 tok/s | MFU 24.9%
+step  2075 | loss 1.4761 | lr 7.05e-05 | 576 ms/step | 28,425 tok/s | MFU 25.0%
+step  2100 | loss 1.4816 | lr 6.97e-05 | 577 ms/step | 28,407 tok/s | MFU 25.0%
+step  2125 | loss 1.4778 | lr 6.89e-05 | 577 ms/step | 28,380 tok/s | MFU 24.9%
+step  2150 | loss 1.4704 | lr 6.82e-05 | 577 ms/step | 28,405 tok/s | MFU 25.0%
+step  2175 | loss 1.4671 | lr 6.74e-05 | 577 ms/step | 28,406 tok/s | MFU 25.0%
+step  2200 | loss 1.4633 | lr 6.66e-05 | 577 ms/step | 28,405 tok/s | MFU 25.0%
+step  2225 | loss 1.4517 | lr 6.58e-05 | 578 ms/step | 28,361 tok/s | MFU 24.9%
+step  2250 | loss 1.4565 | lr 6.50e-05 | 578 ms/step | 28,367 tok/s | MFU 24.9%
+  eval step 2250 | train 1.4511 | val 1.6631 | best val 1.6631
+step  2275 | loss 1.4539 | lr 6.42e-05 | 579 ms/step | 28,312 tok/s | MFU 24.9%
+step  2300 | loss 1.4367 | lr 6.35e-05 | 576 ms/step | 28,448 tok/s | MFU 25.0%
+step  2325 | loss 1.4422 | lr 6.27e-05 | 575 ms/step | 28,493 tok/s | MFU 25.0%
+step  2350 | loss 1.4415 | lr 6.19e-05 | 575 ms/step | 28,518 tok/s | MFU 25.1%
+step  2375 | loss 1.4447 | lr 6.11e-05 | 576 ms/step | 28,450 tok/s | MFU 25.0%
+step  2400 | loss 1.4359 | lr 6.03e-05 | 575 ms/step | 28,474 tok/s | MFU 25.0%
+step  2425 | loss 1.4329 | lr 5.96e-05 | 576 ms/step | 28,435 tok/s | MFU 25.0%
+step  2450 | loss 1.4351 | lr 5.88e-05 | 577 ms/step | 28,399 tok/s | MFU 25.0%
+step  2475 | loss 1.4228 | lr 5.80e-05 | 576 ms/step | 28,422 tok/s | MFU 25.0%
+step  2500 | loss 1.4210 | lr 5.72e-05 | 578 ms/step | 28,369 tok/s | MFU 24.9%
+  eval step 2500 | train 1.4259 | val 1.6403 | best val 1.6403
+step  2525 | loss 1.4223 | lr 5.65e-05 | 578 ms/step | 28,350 tok/s | MFU 24.9%
+step  2550 | loss 1.4195 | lr 5.57e-05 | 579 ms/step | 28,306 tok/s | MFU 24.9%
+step  2575 | loss 1.4178 | lr 5.50e-05 | 576 ms/step | 28,422 tok/s | MFU 25.0%
+step  2600 | loss 1.4136 | lr 5.42e-05 | 577 ms/step | 28,395 tok/s | MFU 25.0%
+step  2625 | loss 1.4194 | lr 5.35e-05 | 577 ms/step | 28,377 tok/s | MFU 24.9%
+step  2650 | loss 1.3976 | lr 5.27e-05 | 577 ms/step | 28,413 tok/s | MFU 25.0%
+step  2675 | loss 1.4087 | lr 5.20e-05 | 576 ms/step | 28,440 tok/s | MFU 25.0%
+step  2700 | loss 1.4044 | lr 5.13e-05 | 577 ms/step | 28,410 tok/s | MFU 25.0%
+step  2725 | loss 1.3973 | lr 5.06e-05 | 577 ms/step | 28,411 tok/s | MFU 25.0%
+step  2750 | loss 1.3983 | lr 4.98e-05 | 575 ms/step | 28,490 tok/s | MFU 25.0%
+  eval step 2750 | train 1.4058 | val 1.6271 | best val 1.6271
+step  2775 | loss 1.4058 | lr 4.91e-05 | 578 ms/step | 28,362 tok/s | MFU 24.9%
+step  2800 | loss 1.4062 | lr 4.84e-05 | 575 ms/step | 28,516 tok/s | MFU 25.1%
+step  2825 | loss 1.4042 | lr 4.78e-05 | 576 ms/step | 28,421 tok/s | MFU 25.0%
+step  2850 | loss 1.3910 | lr 4.71e-05 | 577 ms/step | 28,420 tok/s | MFU 25.0%
+step  2875 | loss 1.3887 | lr 4.64e-05 | 576 ms/step | 28,450 tok/s | MFU 25.0%
+step  2900 | loss 1.3896 | lr 4.57e-05 | 576 ms/step | 28,448 tok/s | MFU 25.0%
+step  2925 | loss 1.3845 | lr 4.51e-05 | 576 ms/step | 28,436 tok/s | MFU 25.0%
+step  2950 | loss 1.3821 | lr 4.45e-05 | 576 ms/step | 28,427 tok/s | MFU 25.0%
+step  2975 | loss 1.3769 | lr 4.38e-05 | 576 ms/step | 28,430 tok/s | MFU 25.0%
+step  3000 | loss 1.3755 | lr 4.32e-05 | 578 ms/step | 28,368 tok/s | MFU 24.9%
+  eval step 3000 | train 1.3792 | val 1.6215 | best val 1.6215
+step  3025 | loss 1.3799 | lr 4.26e-05 | 578 ms/step | 28,349 tok/s | MFU 24.9%
+step  3050 | loss 1.3720 | lr 4.20e-05 | 583 ms/step | 28,126 tok/s | MFU 24.7%
+step  3075 | loss 1.3744 | lr 4.14e-05 | 577 ms/step | 28,383 tok/s | MFU 24.9%
+step  3100 | loss 1.3760 | lr 4.08e-05 | 577 ms/step | 28,402 tok/s | MFU 25.0%
+step  3125 | loss 1.3726 | lr 4.03e-05 | 578 ms/step | 28,361 tok/s | MFU 24.9%
+step  3150 | loss 1.3668 | lr 3.97e-05 | 577 ms/step | 28,378 tok/s | MFU 24.9%
+step  3175 | loss 1.3705 | lr 3.92e-05 | 578 ms/step | 28,346 tok/s | MFU 24.9%
+step  3200 | loss 1.3655 | lr 3.87e-05 | 577 ms/step | 28,386 tok/s | MFU 25.0%
+step  3225 | loss 1.3680 | lr 3.82e-05 | 576 ms/step | 28,446 tok/s | MFU 25.0%
+step  3250 | loss 1.3642 | lr 3.77e-05 | 576 ms/step | 28,458 tok/s | MFU 25.0%
+  eval step 3250 | train 1.3705 | val 1.5938 | best val 1.5938
+step  3275 | loss 1.3631 | lr 3.72e-05 | 576 ms/step | 28,450 tok/s | MFU 25.0%
+step  3300 | loss 1.3643 | lr 3.67e-05 | 576 ms/step | 28,436 tok/s | MFU 25.0%
+step  3325 | loss 1.3612 | lr 3.62e-05 | 576 ms/step | 28,469 tok/s | MFU 25.0%
+step  3350 | loss 1.3620 | lr 3.58e-05 | 576 ms/step | 28,465 tok/s | MFU 25.0%
+step  3375 | loss 1.3579 | lr 3.54e-05 | 576 ms/step | 28,441 tok/s | MFU 25.0%
+step  3400 | loss 1.3590 | lr 3.50e-05 | 576 ms/step | 28,433 tok/s | MFU 25.0%
+step  3425 | loss 1.3510 | lr 3.46e-05 | 576 ms/step | 28,446 tok/s | MFU 25.0%
+step  3450 | loss 1.3526 | lr 3.42e-05 | 576 ms/step | 28,425 tok/s | MFU 25.0%
+step  3475 | loss 1.3547 | lr 3.38e-05 | 576 ms/step | 28,421 tok/s | MFU 25.0%
+step  3500 | loss 1.3527 | lr 3.35e-05 | 578 ms/step | 28,368 tok/s | MFU 24.9%
+  eval step 3500 | train 1.3548 | val 1.6000 | best val 1.5938
+step  3525 | loss 1.3522 | lr 3.31e-05 | 583 ms/step | 28,079 tok/s | MFU 24.7%
+step  3550 | loss 1.3485 | lr 3.28e-05 | 578 ms/step | 28,366 tok/s | MFU 24.9%
+step  3575 | loss 1.3487 | lr 3.25e-05 | 577 ms/step | 28,407 tok/s | MFU 25.0%
+step  3600 | loss 1.3463 | lr 3.22e-05 | 576 ms/step | 28,462 tok/s | MFU 25.0%
+step  3625 | loss 1.3540 | lr 3.20e-05 | 575 ms/step | 28,472 tok/s | MFU 25.0%
+step  3650 | loss 1.3460 | lr 3.17e-05 | 575 ms/step | 28,480 tok/s | MFU 25.0%
+step  3675 | loss 1.3453 | lr 3.15e-05 | 576 ms/step | 28,438 tok/s | MFU 25.0%
+step  3700 | loss 1.3421 | lr 3.13e-05 | 575 ms/step | 28,492 tok/s | MFU 25.0%
+step  3725 | loss 1.3411 | lr 3.11e-05 | 575 ms/step | 28,498 tok/s | MFU 25.1%
+step  3750 | loss 1.3345 | lr 3.09e-05 | 575 ms/step | 28,501 tok/s | MFU 25.1%
+  eval step 3750 | train 1.3444 | val 1.5981 | best val 1.5938
+step  3775 | loss 1.3322 | lr 3.07e-05 | 576 ms/step | 28,456 tok/s | MFU 25.0%
+step  3800 | loss 1.3404 | lr 3.06e-05 | 575 ms/step | 28,482 tok/s | MFU 25.0%
+step  3825 | loss 1.3326 | lr 3.04e-05 | 576 ms/step | 28,435 tok/s | MFU 25.0%
+step  3850 | loss 1.3340 | lr 3.03e-05 | 576 ms/step | 28,467 tok/s | MFU 25.0%
+step  3875 | loss 1.3334 | lr 3.02e-05 | 576 ms/step | 28,454 tok/s | MFU 25.0%
+step  3900 | loss 1.3298 | lr 3.01e-05 | 576 ms/step | 28,449 tok/s | MFU 25.0%
+step  3925 | loss 1.3364 | lr 3.01e-05 | 576 ms/step | 28,423 tok/s | MFU 25.0%
+step  3950 | loss 1.3330 | lr 3.00e-05 | 576 ms/step | 28,459 tok/s | MFU 25.0%
+step  3975 | loss 1.3316 | lr 3.00e-05 | 576 ms/step | 28,456 tok/s | MFU 25.0%
+step  4000 | loss 1.3309 | lr 3.00e-05 | 576 ms/step | 28,451 tok/s | MFU 25.0%
+  eval step 4000 | train 1.3299 | val 1.5783 | best val 1.5783

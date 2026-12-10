@@ -1,0 +1,53 @@
+{
+  "n_layers": 6,
+  "d_model": 384,
+  "n_heads": 6,
+  "d_ff": 1536,
+  "seq_len": 256,
+  "vocab_size": 65,
+  "dropout": 0,
+  "lr_max": 0.0001,
+  "lr_min": 3e-05,
+  "warmup_steps": 500,
+  "max_steps": 4000,
+  "beta1": 0.9,
+  "beta2": 0.98,
+  "eps": 1e-09,
+  "weight_decay": 0.1,
+  "max_grad_norm": 1.0,
+  "batch_size": 64,
+  "eval_interval": 250,
+  "eval_iters": 20,
+  "log_interval": 25,
+  "ckpt_interval": 500,
+  "ckpt_dir": "/content/drive/MyDrive/tiny_shakespear/checkpoints/",
+  "run_name": null,
+  "resume": false,
+  "amp": false,
+  "seed": 1337,
+  "layer_profile": true,
+  "profile_steps": [
+    10,
+    13
+  ],
+  "use_wandb": false,
+  "wandb": {
+    "project": "cs336-tinyshakespeare",
+    "entity": null,
+    "mode": "online"
+  },
+  "wandb_stats_interval": 100,
+  "wandb_acts": true,
+  "wandb_grads": true,
+  "wandb_updates": true,
+  "wandb_hist": true,
+  "peak_flops": 8100000000000.0,
+  "torch_profile": {
+    "skip_first": 20,
+    "wait": 1,
+    "warmup": 2,
+    "active": 3,
+    "repeat": 1
+  },
+  "device": "cuda"
+}

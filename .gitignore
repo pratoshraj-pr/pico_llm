@@ -22,5 +22,3 @@ wandb/
 .vscode/
 .idea/
 .DS_Store
-
-exp/
