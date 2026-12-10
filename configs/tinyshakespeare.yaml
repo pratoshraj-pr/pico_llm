@@ -5,20 +5,21 @@
 data_path: data/tiny_shakespeare_data.txt
 val_frac: 0.1
 
-# model
+# model (pre-LN)
 n_layers: 6
 d_model: 384
 n_heads: 6
 d_ff: 1536
 seq_len: 256
+dropout: 0.12                           # embeddings, attention probs, attention output, MLP output
 
-# optimizer + schedule (linear warmup, cosine decay)
-lr_max: 1.0e-4
-lr_min: 3.0e-5
-warmup_steps: 200
-max_steps: 2000
+# optimizer + schedule (linear warmup, cosine decay; nanoGPT shakespeare_char recipe)
+lr_max: 1.0e-3
+lr_min: 1.0e-4
+warmup_steps: 100
+max_steps: 5000
 beta1: 0.9
-beta2: 0.98
+beta2: 0.99
 eps: 1.0e-9
 weight_decay: 0.1
 max_grad_norm: 1.0

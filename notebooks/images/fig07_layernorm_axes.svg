@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/>
+    </marker>
+    <pattern id="cellsL" x="78" y="86" width="28" height="22" patternUnits="userSpaceOnUse">
+      <rect width="28" height="22" fill="#f4f3ee" stroke="#ffffff" stroke-width="2"/>
+    </pattern>
+    <pattern id="cellsR" x="418" y="86" width="28" height="22" patternUnits="userSpaceOnUse">
+      <rect width="28" height="22" fill="#f4f3ee" stroke="#ffffff" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="300" fill="#ffffff"/>
+  <line x1="360" y1="16" x2="360" y2="284" stroke="#e1e0d9"/>
+
+  <!-- ================= LayerNorm ================= -->
+  <text x="190" y="30" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">LayerNorm</text>
+  <text x="190" y="48" font-size="11.5" text-anchor="middle" fill="#52514e">μ and σ over one token's d features</text>
+  <text x="190" y="72" font-size="11" text-anchor="middle" fill="#52514e">features (d)</text>
+  <line x1="78" y1="78" x2="302" y2="78" stroke="#52514e" stroke-width="1" marker-end="url(#a)"/>
+  <text x="62" y="152" font-size="11" text-anchor="middle" fill="#52514e" transform="rotate(-90 62 152)">tokens (B × S)</text>
+  <line x1="70" y1="86" x2="70" y2="220" stroke="#52514e" stroke-width="1" marker-end="url(#a)"/>
+  <rect x="78" y="86" width="224" height="132" fill="url(#cellsL)"/>
+  <!-- highlighted row (token 3) -->
+  <g fill="#d6f1e6" stroke="#ffffff" stroke-width="2">
+    <rect x="78" y="130" width="28" height="22"/><rect x="106" y="130" width="28" height="22"/><rect x="134" y="130" width="28" height="22"/><rect x="162" y="130" width="28" height="22"/>
+    <rect x="190" y="130" width="28" height="22"/><rect x="218" y="130" width="28" height="22"/><rect x="246" y="130" width="28" height="22"/><rect x="274" y="130" width="28" height="22"/>
+  </g>
+  <rect x="78" y="130" width="224" height="22" fill="none" stroke="#1baf7a" stroke-width="2" rx="2"/>
+  <line x1="304" y1="141" x2="322" y2="141" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="326" y="145" font-size="11.5" fill="#0b0b0b">μ, σ</text>
+  <text x="190" y="246" font-size="11.5" text-anchor="middle" fill="#0b0b0b">every token is normalised on its own</text>
+  <text x="190" y="263" font-size="11" text-anchor="middle" fill="#52514e">same result in training and generation,</text>
+  <text x="190" y="278" font-size="11" text-anchor="middle" fill="#52514e">even with a single sequence</text>
+
+  <!-- ================= BatchNorm ================= -->
+  <text x="530" y="30" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">BatchNorm</text>
+  <text x="530" y="48" font-size="11.5" text-anchor="middle" fill="#52514e">μ and σ over one feature across the batch</text>
+  <text x="530" y="72" font-size="11" text-anchor="middle" fill="#52514e">features (d)</text>
+  <line x1="418" y1="78" x2="642" y2="78" stroke="#52514e" stroke-width="1" marker-end="url(#a)"/>
+  <text x="402" y="152" font-size="11" text-anchor="middle" fill="#52514e" transform="rotate(-90 402 152)">tokens (B × S)</text>
+  <line x1="410" y1="86" x2="410" y2="220" stroke="#52514e" stroke-width="1" marker-end="url(#a)"/>
+  <rect x="418" y="86" width="224" height="132" fill="url(#cellsR)"/>
+  <!-- highlighted column (feature 3) -->
+  <g fill="#dbe8f8" stroke="#ffffff" stroke-width="2">
+    <rect x="474" y="86" width="28" height="22"/><rect x="474" y="108" width="28" height="22"/><rect x="474" y="130" width="28" height="22"/>
+    <rect x="474" y="152" width="28" height="22"/><rect x="474" y="174" width="28" height="22"/><rect x="474" y="196" width="28" height="22"/>
+  </g>
+  <rect x="474" y="86" width="28" height="132" fill="none" stroke="#2a78d6" stroke-width="2" rx="2"/>
+  <line x1="488" y1="220" x2="488" y2="226" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="488" y="238" font-size="11.5" text-anchor="middle" fill="#0b0b0b">μ, σ</text>
+  <text x="530" y="263" font-size="11" text-anchor="middle" fill="#52514e">result depends on the other sequences</text>
+  <text x="530" y="278" font-size="11" text-anchor="middle" fill="#52514e">in the batch (used in the previous post)</text>
+</svg>
