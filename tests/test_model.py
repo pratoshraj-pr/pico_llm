@@ -26,6 +26,24 @@ def test_causal():
     assert not t.allclose(a[:, j:], b[:, j:])
 
 
+def test_dropout():
+    """Identity in eval mode; in train mode it zeros about p of the inputs and keeps the mean."""
+    from pico_llm.model import Dropout
+
+    d = Dropout(0.25)
+    x = t.ones(100_000)
+    assert t.equal(d.eval()(x), x)
+    y = d.train()(x)
+    assert abs((y == 0).float().mean().item() - 0.25) < 0.01
+    assert abs(y.mean().item() - 1.0) < 0.02
+
+    model = LLM(N=2, d_model=16, vocab_size=11, seq_len=12, n_heads=4, d_ff=32, dropout=0.5)
+    x = t.randint(0, 11, (2, 12))
+    with t.no_grad():
+        assert t.equal(model.eval()(x), model(x))
+        assert not t.equal(model.train()(x), model(x))
+
+
 def test_softmax_and_layernorm_match_torch():
     x = t.randn(4, 5, 8)
     assert t.allclose(Softmax()(x, dim=-1), x.softmax(-1), atol=1e-6)

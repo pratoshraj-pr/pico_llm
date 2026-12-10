@@ -2,7 +2,7 @@
 
 A small character-level decoder-only Transformer, written from scratch in PyTorch and trained on tinyshakespeare. The project includes:
 
-- Its own layers: embedding, sinusoidal positions, causal MHA, post-norm blocks, LayerNorm and softmax.
+- Its own layers: embedding, sinusoidal positions, causal MHA, pre-norm blocks, LayerNorm, softmax and dropout.
 - Its own AdamW, cosine LR schedule with warmup, and gradient clipping.
 - AMP (fp16) training on CUDA, checkpoints you can resume from, and saving of the best model.
 - A per-layer forward/backward time and memory profiler, plus `torch.profiler` traces.

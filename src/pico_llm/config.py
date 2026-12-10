@@ -18,13 +18,14 @@ def default_cfg(**overrides):
     cfg = dict(
         # data: downloaded on first use if missing; vocab_size is set from the tokenizer at train time
         data_path="data/tiny_shakespeare_data.txt", val_frac=0.1,
-        # model: Transformer base (Vaswani et al. 2017)
+        # model: pre-LN, 10.7M params (same size as nanoGPT shakespeare_char)
         n_layers=6, d_model=384, n_heads=6, d_ff=1536, seq_len=256, vocab_size=None,
-        # optimizer: betas/eps from the paper; schedule = linear warmup + cosine decay
-        lr_max=1e-4, lr_min=3e-5, warmup_steps=200, max_steps=2000,
-        beta1=0.9, beta2=0.98, eps=1e-9, weight_decay=0.1, max_grad_norm=1.0,
+        dropout=0.12,  # embeddings, attention probs, attention output, MLP output
+        # optimizer + schedule: nanoGPT shakespeare_char recipe (linear warmup + cosine decay)
+        lr_max=1e-3, lr_min=1e-4, warmup_steps=100, max_steps=5000,
+        beta1=0.9, beta2=0.99, eps=1e-9, weight_decay=0.1, max_grad_norm=1.0,
         # run
-        batch_size=64, eval_interval=250, eval_iters=20, log_interval=25, ckpt_interval=500,
+        batch_size=64, eval_interval=250, eval_iters=100, log_interval=25, ckpt_interval=500,
         ckpt_dir="checkpoints/tinyshakespeare",  # on Colab: "/content/drive/MyDrive/..." so it survives disconnects
         run_name=None,  # run outputs go to <ckpt_dir>/<run_name>; None = new timestamped run (or latest run if resume)
         resume=False, amp=False, seed=1337,

@@ -42,7 +42,7 @@ def test_overrides_are_typed():
 
 def test_load_config_yaml_and_overrides():
     cfg = load_config(CONFIG, ["max_steps=10", "wandb.mode=offline"])
-    assert cfg["lr_max"] == 1e-4 and isinstance(cfg["eps"], float)
+    assert cfg["lr_max"] == 1e-3 and isinstance(cfg["eps"], float)
     assert cfg["max_steps"] == 10
     assert cfg["wandb"] == {"project": "cs336-tinyshakespeare", "entity": None, "mode": "offline"}
     with pytest.raises(KeyError):

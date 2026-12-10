@@ -9,7 +9,7 @@ import math
 import torch as t
 from einops import einsum, rearrange
 
-from pico_llm.model.layers import Softmax, init_weight
+from pico_llm.model.layers import Dropout, Softmax, init_weight
 
 
 def _proj(x, w):
@@ -40,7 +40,7 @@ class _OutProj(t.nn.Module):
 
 
 class MultiHeadAttention(t.nn.Module):
-    def __init__(self, d_model, n_heads, dtype=None, device=None):
+    def __init__(self, d_model, n_heads, dropout=0.0, dtype=None, device=None):
         super().__init__()
         self.n_heads = n_heads
         self.d_model = d_model
@@ -51,10 +51,12 @@ class MultiHeadAttention(t.nn.Module):
         self.w_o = t.nn.Parameter(init_weight(d_model, d_model, **kw))
         self.qkv, self.scores, self.softmax = _QKV(), _Scores(), Softmax()
         self.av, self.out_proj = _AttnV(), _OutProj()
+        self.attn_drop = Dropout(dropout)    # on the attention probabilities
+        self.resid_drop = Dropout(dropout)   # on the output, before it is added to the residual stream
 
     def forward(self, x):
         Q, K, V = self.qkv(x, self.w_q, self.w_k, self.w_v)
         Q, K, V = (rearrange(z, "... s (h d) -> ... h s d", h=self.n_heads) for z in (Q, K, V))
-        out = self.av(self.softmax(self.scores(Q, K), dim=-1), V)
+        out = self.av(self.attn_drop(self.softmax(self.scores(Q, K), dim=-1)), V)
         out = rearrange(out, "... h s d -> ... s (h d)")
-        return self.out_proj(out, self.w_o)
+        return self.resid_drop(self.out_proj(out, self.w_o))

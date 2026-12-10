@@ -40,6 +40,31 @@ def generate(model, idx, max_new_tokens, block_size=None, **sampling_kwargs):
     return idx
 
 
+@t.no_grad()
+def generate_padded(model, idx, max_new_tokens, valid_toks=None, **sampling_kwargs):
+    """idx is right-padded (B, S). Each row continues from its own last real token."""
+    B, S = idx.shape
+    lengths = valid_toks.sum(dim=1) if valid_toks is not None else t.full((B,), S, device=idx.device)
+    buf = t.zeros(B, S + max_new_tokens, dtype=idx.dtype, device=idx.device)
+    buf[:, :S] = idx
+    rows = t.arange(B, device=idx.device)
+    for _ in range(max_new_tokens):
+        L = int(lengths.max())
+        logits = model(buf[:, :L])[rows, lengths - 1]       # (B, V) at each row's last real token
+        buf[rows, lengths] = sample_next_token(logits, **sampling_kwargs)
+        lengths = lengths + 1
+    return [buf[i, :lengths[i]] for i in range(B)]         # one tensor per prompt, different lengths
+
+
+def pad_query(query: list[str], pad_tok=" ") -> tuple[list[str], list[list[int]]]:
+    """Right-pad every prompt to the longest one with pad_tok. Returns (padded prompts, valid mask) where
+    valid[i][j] = 1 for real characters and 0 for padding (pass it as `valid_toks` to generate_padded)."""
+    n = len(max(query, key=len))
+    padded = [q + pad_tok * (n - len(q)) for q in query]
+    valid = [[1] * len(q) + [0] * (n - len(q)) for q in query]
+    return padded, valid
+
+
 def load_for_sampling(ckpt_path, device="cpu"):
     """Build the model from a best.pt / last.pt checkpoint. Returns (model in eval mode, tokenizer, cfg)."""
     ckpt = t.load(ckpt_path, map_location=device)
