@@ -35,8 +35,10 @@ def torch_profiler(cfg, run_dir, log=print):
         activities.append(t.profiler.ProfilerActivity.CUDA)
     out_dir = os.path.join(run_dir, "torch_profile")
     txt_path = os.path.join(run_dir, "torch_profile.txt")
+    trace_path = os.path.join(out_dir, "trace.json")
 
     def on_trace_ready(prof):
+        prof.export_chrome_trace(trace_path)
         t.profiler.tensorboard_trace_handler(out_dir, worker_name="train")(prof)
         table = prof.key_averages()
         text = "\n".join([
@@ -49,6 +51,7 @@ def torch_profiler(cfg, run_dir, log=print):
         log(text)
         with open(txt_path, "a", encoding="utf-8") as f:
             f.write(text + "\n")
+        
 
     with ExitStack() as stack:
         if device == "mps":  # signposts cost ~nothing unless Instruments is recording
