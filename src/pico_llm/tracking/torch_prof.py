@@ -35,7 +35,7 @@ def torch_profiler(cfg, run_dir, log=print):
         activities.append(t.profiler.ProfilerActivity.CUDA)
     out_dir = os.path.join(run_dir, "torch_profile")
     txt_path = os.path.join(run_dir, "torch_profile.txt")
-    trace_path = os.path.join(out_dir, "trace.json")
+    trace_path = os.path.join(run_dir, "trace.json")
 
     def on_trace_ready(prof):
         prof.export_chrome_trace(trace_path)
